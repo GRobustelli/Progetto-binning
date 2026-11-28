@@ -2,7 +2,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
 from narwhals import DataFrame
-
+from config import DATASET_CONFIG as c
 
 def info_dataset(datapath):
     df = pd.read_csv(datapath)
@@ -33,18 +33,18 @@ def clean_dataset(dataset, tipo):
     colonne_continue = []
     df = DataFrame
 
-    if tipo != "irrigation":
-        if tipo == "student_depression":
-            colonne_continue = ['Age', 'Academic Pressure', 'CGPA', 'Study Satisfaction', 'Work/Study Hours',
-                                                            'Financial Stress']
+    if tipo != c.IRRIGATION.tipo:
+        if tipo == c.DEPRESSION.tipo:
+            colonne_continue = c.DEPRESSION.col_cont
 
-        elif tipo == "adult":
-            colonne_continue = ["age", "fnlwgt", "education-num", "capital-gain", "capital-loss", "hours-per-week"]
+        elif tipo == c.ADULT.tipo:
+            colonne_continue = c.ADULT.col_cont
 
         # Il binning mi risulta inutile la feature presenta solo valore 0 o 1, seleziono per adesso
         # solo le colonne con valori interessanti
-        elif tipo == "diabetes":
-            colonne_continue = ["BMI","MentHlth","PhysHlth","Age","Education", "Income"]
+        elif tipo == c.DIABETE_3.tipo:
+            #Le colonne continue sono uguali (quelle scelte) per tutti e tre i dataset diabete quindi utilizzo un unica funzione if
+            colonne_continue = c.DIABETE_3.col_cont
 
         df = dataset[colonne_continue].copy()
         df = df.dropna().reset_index(drop=True)
@@ -52,7 +52,6 @@ def clean_dataset(dataset, tipo):
     elif tipo == "irrigation":
         df = dataset.select_dtypes(include="number")
         df = df.dropna().reset_index(drop=True)
-
 
     return df
 
@@ -103,15 +102,14 @@ def opt_clean_dataset(dataset,
     #df = None
     #In questo caso mi conviene pulire il dataset caso per caso dato che ho bisogno di trasformare la  colonna della variabile target
 
-    if tipo == "student_depression":
-        colonne_continue = ['Age', 'Academic Pressure', 'CGPA', 'Study Satisfaction', 'Work/Study Hours',
-                                'Financial Stress']
+    if tipo == c.DEPRESSION.tipo:
+        colonne_continue = c.DEPRESSION.col_cont
 
         df = dataset[colonne_continue + [target]].copy()
         df = df.dropna(subset=[target])
 
-    elif tipo == "adult":
-        colonne_continue = ["age", "fnlwgt", "education-num", "capital-gain", "capital-loss", "hours-per-week"]
+    elif tipo == c.ADULT.tipo:
+        colonne_continue = c.ADULT.col_cont
         df = dataset[colonne_continue + [target]].copy()
         df = df.dropna(subset=[target])
 
@@ -121,16 +119,14 @@ def opt_clean_dataset(dataset,
             "<=50K": 0,
         }
         df[target] = df[target].str.strip().map(mappa_adult)
-            # Il binning mi risulta inutile la feature presenta solo valore 0 o 1, seleziono per adesso
-            # solo le colonne con valori interessanti
 
-    elif tipo == "diabetes":
-        colonne_continue = ["BMI", "MentHlth", "PhysHlth", "Age", "Education", "Income"]
+    elif tipo == c.DIABETE_3.tipo:
+        colonne_continue = c.DIABETE_3.col_cont
         df = dataset[colonne_continue + [target]].copy()
         df = df.dropna(subset=[target])
 
 
-    elif tipo == "irrigation":
+    elif tipo == c.IRRIGATION.tipo:
 
         df = dataset.select_dtypes(include="number")
         df[target] = dataset[target]

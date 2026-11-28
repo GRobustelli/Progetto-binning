@@ -2,12 +2,6 @@ import pandas as pd
 from sklearn.preprocessing import KBinsDiscretizer
 import support_functions as sf
 
-colonne_continue_adult = ["age", "fnlwgt", "education-num", "capital-gain", "capital-loss", "hours-per-week"]
-
-colonne_continue_student = ['Age', 'Academic Pressure', 'CGPA', 'Study Satisfaction', 'Work/Study Hours',
-                    'Financial Stress']
-
-
 def kbins_discretizer_strategy_quantile(datapath, dataset_name,
                                         sep: str = ",",
                                         has_header: bool = False,

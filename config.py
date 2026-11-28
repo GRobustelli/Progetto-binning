@@ -1,6 +1,9 @@
 import os
 from pathlib import Path
 from dotenv import load_dotenv
+from dataclasses import dataclass
+
+from pandas import DataFrame
 
 # 1. Qui trovo e carico automaticamente .env dalla stessa cartella di config.py
 BASE_DIR = Path(__file__).resolve().parent
@@ -11,6 +14,25 @@ def get_path(env_var: str) -> Path:
     if not val:
         raise EnvironmentError(f"Variabile '{env_var}' non trovata in config.env!")
     return Path(val)
+
+# --- CLASSE PER CONSERVARE INFORMAZIONI ---
+@dataclass(frozen=True)
+class DatasetInfo:
+    name: str
+    path: Path
+    target: str
+    tipo: str
+    col_cont: list[str]
+    colonne: list[str]
+
+@dataclass(frozen=True)
+class DatasetConfig:
+    DEPRESSION: DatasetInfo
+    ADULT: DatasetInfo
+    IRRIGATION: DatasetInfo
+    DIABETE_3: DatasetInfo
+    DIABETE_2_NB: DatasetInfo
+    DIABETE_2_BL: DatasetInfo
 
 # --- PERCORSI PRIVATI (letti da config.env) ---
 DEPRESSION_DATASET = get_path("DEPRESSION_DATASET")
@@ -25,43 +47,105 @@ DEFAULT_N_BINS = 7
 MIN_BIN_SIZE = 0.05
 OUTPUT_DIR = BASE_DIR / "risultati"
 
-# Dizionario di configurazione per ogni dataset
+#Termini per dizionario
+DEPRESSION = "depression"
+ADULT = "adult"
+IRRIGATION = "irrigation"
+DIABETE_3 = "diabete_3"
+DIABETE_2_NB = "diabete_2_nb"
+DIABETE_2_BL = "diabete_2_bl"
+# --- ISTANZIAZIONE CLASSE DATASET INFO ---
+DATASET_CONFIG = DatasetConfig(
+    DEPRESSION = DatasetInfo(
+        name="student_depression",
+        path=DEPRESSION_DATASET,
+        target="Depression",
+        tipo="depression",
+        colonne=[],
+        col_cont= ['Age', 'Academic Pressure', 'CGPA', 'Study Satisfaction', 'Work/Study Hours','Financial Stress']
+    ),
+    ADULT= DatasetInfo(
+        name= "adult",
+        path = ADULT_DATASET,
+        target= "Salary",
+        tipo = "adult",
+        colonne=["age", "workclass", "fnlwgt", "education", "education-num", "marital-status", "occupation",
+                    "relationship", "race", "sex", "capital-gain", "capital-loss", "hours-per-week", "native-country", "Salary"],
+        col_cont=["age", "fnlwgt", "education-num", "capital-gain", "capital-loss", "hours-per-week"]
+    ),
+    IRRIGATION= DatasetInfo(
+        name= "irrigation",
+        path = IRRIGATION_DATASET,
+        target= "Irrigation_Need",
+        tipo = "irrigation",
+        colonne=[],
+        col_cont=[],
+    ),
+    DIABETE_3= DatasetInfo(
+        name= "diabete_3_non_bilanciato",
+        path = DIABETE_3_CLASSI,
+        target = "Diabetes_012",
+        tipo="diabetes",
+        colonne=[],
+        col_cont=["BMI","MentHlth","PhysHlth","Age","Education", "Income"]
+    ),
+    DIABETE_2_NB= DatasetInfo(
+        name="diabete_2_nonbilanciato",
+        path=DIABETE_2_CLASSI_NONBILANCIATO,
+        target="Diabetes_binary",
+        tipo="diabetes",
+        colonne=[],
+        col_cont=["BMI","MentHlth","PhysHlth","Age","Education", "Income"]
+    ),
+    DIABETE_2_BL= DatasetInfo(
+        name="diabete_2_bilanciato",
+        path=DIABETE_2_CLASSI_BILANCIATO,
+        target="Diabetes_binary",
+        tipo="diabetes",
+        colonne=[],
+        col_cont=["BMI","MentHlth","PhysHlth","Age","Education", "Income"]
+    )
+)
+"""
 DATASETS_CONFIG = {
-    "depression": {
+    DEPRESSION: {
         "name": "student_depression",
         "path": DEPRESSION_DATASET,
         "target": "Depression",
         "tipo": "student_depression"
     },
-    "adult": {
+    ADULT: {
         "name": "adult",
         "path": ADULT_DATASET,
         "target": "Salary",
         "tipo": "adult",
-        "colonne": ["age", "workclass", "fnlwgt", "education", "education-num", "marital-status", "occupation", "relationship", "race", "sex", "capital-gain", "capital-loss", "hours-per-week", "native-country", "Salary"]
+        "colonne": ["age", "workclass", "fnlwgt", "education", "education-num", "marital-status", "occupation",
+                    "relationship", "race", "sex", "capital-gain", "capital-loss", "hours-per-week", "native-country", "Salary"]
     },
-    "irrigation": {
+    IRRIGATION: {
         "name": "irrigation",
         "path": IRRIGATION_DATASET,
         "target": "Irrigation_Need",
         "tipo": "irrigation"
     },
-    "diabete_3": {
+    DIABETE_3: {
         "name": "diabete_3_nonbilanciato",
         "path": DIABETE_3_CLASSI,
         "target": "Diabetes_012",
         "tipo": "diabetes"
     },
-    "diabete_2_nb": {
+    DIABETE_2_NB: {
         "name": "diabete_2_nonbilanciato",
         "path": DIABETE_2_CLASSI_NONBILANCIATO,
         "target": "Diabetes_binary",
         "tipo": "diabetes"
     },
-    "diabete_2_bl":{
+    DIABETE_2_BL:{
         "name": "diabete_2_bilanciato",
         "path": DIABETE_2_CLASSI_BILANCIATO,
         "target": "Diabetes_binary",
         "tipo": "diabetes"
     }
 }
+"""
+

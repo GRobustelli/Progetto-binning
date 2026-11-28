@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 import support_functions as sf
 import binning_kbinsdiscretizer as bk
 import binning_opt_binning as ob
-import config as c
+from config import DATASET_CONFIG as c
 """
 load_dotenv()
 
@@ -20,59 +20,15 @@ def get_path(env_var: str) -> Path:
     return Path(val)
 """
 
-
-datapath_student_depression = c.DEPRESSION_DATASET
-student_depression = "student_depression"
-
-datapath_adult = c.ADULT_DATASET
-adult = "adult"
-colonne_adult = [
-    "age", "workclass", "fnlwgt", "education", "education-num",
-    "marital-status", "occupation", "relationship", "race", "sex",
-    "capital-gain", "capital-loss", "hours-per-week", "native-country", "Salary"]
-
-
-datapath_irrigation = c.IRRIGATION_DATASET
-irrigation = "irrigation"
-
-"""
-#Dataset NON BILANCIATO ha 21 features variables, ha 3 classi per la variabile target Diabates_binary:
-    classe 0: no diabete o durante gravidanza = 0
-    classe 2: pre-diabete = 1
-    classe 3: diabete = 2
-"""
-
-datapath_diabetes_health_indicator = c.DIABETE_3_CLASSI
-diabetes_health = "diabetes_health"
-
-
-"""
-#Dataset BILANCIATO ha 21 features variables, ha 2 classi per la variabile target Diabates_binary:
-    Classe 1: no diabete = 0
-    Classe 2: pre-diabete, diabete = 1
-"""
-datapath_diabetes_5050_bilanciato = c.DIABETE_2_CLASSI_BILANCIATO
-diabetes_5050_bilanciato = "diabetes_health_5050"
-
-"""
-#Dataset NON BILANCIATO ha 21 feature variables, ha 2 classi per la variabile target Diabetes_binary:
-    Classe 1: no diabetes = 0
-    Classe 2: pre-diabete, diabete = 1
-"""
-datapath_diabetes_5050_non_bilanciato = c.DIABETE_2_CLASSI_NONBILANCIATO
-diabetes_5050_non_balance = "diabetes_5050_non_balance"
-diabete_generic = "diabetes"
-
-
 # %% 2 Student
 
-sf.info_dataset(datapath_student_depression)
-student_clean, student_tf = bk.kbins_discretizer_strategy_quantile(datapath_student_depression,
-                                                                   student_depression,
+sf.info_dataset(c.DEPRESSION.path)
+student_clean, student_tf = bk.kbins_discretizer_strategy_quantile(c.DEPRESSION.path,
+                                                                   c.DEPRESSION.name,
                                                                    has_header = True)
 
-student_clean_km, student_tf_km = bk.kbins_discretizer_strategy_kmeans(datapath_student_depression,
-                                                                       student_depression,
+student_clean_km, student_tf_km = bk.kbins_discretizer_strategy_kmeans(c.DEPRESSION.path,
+                                                                    c.DEPRESSION.name,
                                                                        has_header = True)
 
 #%% 3 adult
