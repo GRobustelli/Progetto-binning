@@ -87,7 +87,7 @@ def esporta_info_dataset(
     #num_col sono colonne numeriche
     #cat_col sono colonne categoriche
     if col_cont is not None and len(col_cont) > 0:
-        num_col = [c for c in col_cont if c not in feature_cols]
+        num_col = [c for c in col_cont if c in feature_cols]
     else:
         num_col = df[feature_cols].select_dtypes(include=np.number).columns.tolist()
 
@@ -122,23 +122,23 @@ def esporta_info_dataset(
     df_riepilogo = pd.DataFrame(info_data, columns=["Metrica", "Valore"])
 
 
-    # --- SECONDO FOGLIO: ANALISI DELLE SINGOLE FEATURE
+    # --- SECONDO FOGLIO: ANALISI DELLE SINGOLE FEATURE ---
 
     dettagli_colonne = []
     for col in df.columns:
         single_col = df[col]
         n_nan = int(single_col.isna().sum())
-        percentage_nan = round((n_nan / n_sample) * 100, 2 if n_sample > 0 else 0)
+        percentage_nan = round((n_nan / n_sample) * 100, 2) if n_sample > 0 else 0
         valori_unici = int(single_col.nunique(dropna=True))
 
         tipo = "Target" if  col == target_col else ("Continua" if col in num_col else "Categorica")
 
-    # statistiche della colonna
+    # statistiche delle colonne nello specifico
 
         if pd.api.types.is_numeric_dtype(single_col) and col != target_col:
             min_val = round(float(single_col.min()), 4) if single_col.notna().any() else None
             max_val = round(float(single_col.max()), 4) if single_col.notna().any() else None
-            media_val = round(float(single_col.mean(), 4)) if single_col.notna().any() else None
+            media_val = round(float(single_col.mean()), 4) if single_col.notna().any() else None
             mediana_val = round(float(single_col.median()),4) if single_col.notna().any() else None
             std_val = round(float(single_col.std()),4) if single_col.notna().any() else None
             moda_val = single_col.mode().iloc[0] if not single_col.mode().empty else None
@@ -166,5 +166,43 @@ def esporta_info_dataset(
 
     df_colonne = pd.DataFrame(dettagli_colonne)
 
+# --- STATISTICHE COLONNA TARGET ---
 
+    if target_col and target_col in df.columns:
+        value_count = df[target_col].value_counts(dropna=False)
+        percentuale = df[target_col].value_counts(dropna=False, normalize=True) * 100
+        df_target = pd.DataFrame(
+            {
+                "Classe target": value_count.index.astype(str),
+                "Conteggio": value_count.values,
+                "Percentuale (%)": np.round(percentuale, 2)
+            })
+    else:
+        df_target = pd.DataFrame(columns=["Classe target", "Conteggio", "Percentuale (%)"])
+
+
+# --- ESPORTAZIONE DEI DATI APPENA CALCOLATI E FORMATTATI ---
+
+    if formato.lower() == "excel":
+        file_dest = out_path / f"info_{nome_dataset}_riepilogo.xlsx"
+        with pd.ExcelWriter(file_dest, engine="openpyxl") as writer:
+            df_riepilogo.to_excel(writer, sheet_name="riepilogo_generale", index=False)
+            df_colonne.to_excel(writer, sheet_name="riepilogo_colonne_singole", index=False)
+            if not df_target.empty:
+                df_target.to_excel(writer, sheet_name="riepilogo_target", index=False)
+        print(f"Report Excel salvato in {file_dest}")
+        return file_dest
+    elif formato.lower() == "csv":
+        file_riep = out_path / f"info_{nome_dataset}_riepilogo.csv"
+        file_col = out_path / f"info_{nome_dataset}_colonne.csv"
+        df_riepilogo.to_csv(file_riep, index=False, sep=';')
+        df_colonne.to_csv(file_col, index=False, sep=';')
+        if not df_target.empty:
+            file_target = out_path / f"info_{nome_dataset}_riepilogo_target.csv"
+            df_target.to_csv(file_target, index=False, sep=';')
+
+        print(f"Report CSV salvato in {out_path}")
+        return file_riep
+    else:
+        raise ValueError("Il parametro 'formato' deve essere 'excel' oppure 'csv'.")
 

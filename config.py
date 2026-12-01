@@ -42,10 +42,11 @@ DIABETE_3_CLASSI = get_path("DIABETE_3_CLASSI")
 DIABETE_2_CLASSI_NONBILANCIATO = get_path("DIABETE_2_CLASSI_NONBILANCIATO")
 DIABETE_2_CLASSI_BILANCIATO = get_path("DIABETE_2_CLASSI_BILANCIATO")
 
+
 # --- PARAMETRI GLOBALI CONDIVISI ---
 DEFAULT_N_BINS = 7
 MIN_BIN_SIZE = 0.05
-OUTPUT_DIR = BASE_DIR / "risultati"
+OUTPUT_DIR = get_path("OUTPUT_DIR")
 
 #Termini per dizionario
 DEPRESSION = "depression"
@@ -62,7 +63,7 @@ DATASET_CONFIG = DatasetConfig(
         target="Depression",
         tipo="depression",
         colonne=[],
-        col_cont= ['Age', 'Academic Pressure', 'CGPA', 'Study Satisfaction', 'Work/Study Hours','Financial Stress']
+        col_cont= ['Age', 'CGPA', 'Work/Study Hours']
     ),
     ADULT= DatasetInfo(
         name= "adult",
@@ -79,7 +80,8 @@ DATASET_CONFIG = DatasetConfig(
         target= "Irrigation_Need",
         tipo = "irrigation",
         colonne=[],
-        col_cont=[],
+        col_cont=["Soil_pH","Soil_Moisture","Organic_Carbon","Electrical_Conductivity","Temperature_C","Humidity","Rainfall_mm","Sunlight_Hours",
+                  "Wind_Speed_kmh", "Field_Area_hectare", "Previous_Irrigation_mm"],
     ),
     DIABETE_3= DatasetInfo(
         name= "diabete_3_non_bilanciato",
@@ -87,7 +89,7 @@ DATASET_CONFIG = DatasetConfig(
         target = "Diabetes_012",
         tipo="diabetes",
         colonne=[],
-        col_cont=["BMI","MentHlth","PhysHlth","Age","Education", "Income"]
+        col_cont=["BMI","MentHlth","PhysHlth"]
     ),
     DIABETE_2_NB= DatasetInfo(
         name="diabete_2_nonbilanciato",
@@ -95,7 +97,7 @@ DATASET_CONFIG = DatasetConfig(
         target="Diabetes_binary",
         tipo="diabetes",
         colonne=[],
-        col_cont=["BMI","MentHlth","PhysHlth","Age","Education", "Income"]
+        col_cont=["BMI","MentHlth","PhysHlth"]
     ),
     DIABETE_2_BL= DatasetInfo(
         name="diabete_2_bilanciato",
@@ -103,7 +105,7 @@ DATASET_CONFIG = DatasetConfig(
         target="Diabetes_binary",
         tipo="diabetes",
         colonne=[],
-        col_cont=["BMI","MentHlth","PhysHlth","Age","Education", "Income"]
+        col_cont=["BMI","MentHlth","PhysHlth"]
     )
 )
 """
