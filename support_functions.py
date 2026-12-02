@@ -33,24 +33,28 @@ def clean_dataset(dataset, tipo):
     colonne_continue = []
     df = DataFrame
 
-    if tipo != c.IRRIGATION.tipo:
-        if tipo == c.DEPRESSION.tipo:
-            colonne_continue = c.DEPRESSION.col_cont
+    if tipo == c.DEPRESSION.tipo:
 
-        elif tipo == c.ADULT.tipo:
-            colonne_continue = c.ADULT.col_cont
+        colonne_continue = c.DEPRESSION.col_cont
+
+    elif tipo == c.ADULT.tipo:
+
+        colonne_continue = c.ADULT.col_cont
 
         # Il binning mi risulta inutile la feature presenta solo valore 0 o 1, seleziono per adesso
         # solo le colonne con valori interessanti
-        elif tipo == c.DIABETE_3.tipo:
-            #Le colonne continue sono uguali (quelle scelte) per tutti e tre i dataset diabete quindi utilizzo un unica funzione if
-            colonne_continue = c.DIABETE_3.col_cont
+    elif tipo == c.DIABETE_3.tipo:
+        #Le colonne continue sono uguali (quelle scelte) per tutti e tre i dataset diabete quindi utilizzo un unica funzione if
+        colonne_continue = c.DIABETE_3.col_cont
 
+    elif tipo == c.IRRIGATION.tipo:
+        colonne_continue = c.IRRIGATION.col_cont
+
+    else:
+        raise ValueError("Tipologia di dataset inserita non valida")
+
+    if (dataset is not None) and (colonne_continue is not None):
         df = dataset[colonne_continue].copy()
-        df = df.dropna().reset_index(drop=True)
-
-    elif tipo == "irrigation":
-        df = dataset.select_dtypes(include="number")
         df = df.dropna().reset_index(drop=True)
 
     return df

@@ -10,17 +10,17 @@ from funzioni_confronto import confronto_metodi_tabella
 load_dotenv()
 
 #%% 2 student depression
-info_student = c.DATASETS_CONFIG["depression"]
-dataset_student = sf.load_dataset(c.DEPRESSION_DATASET,
+info_student = c.DATASET_CONFIG.DEPRESSION
+dataset_student = sf.load_dataset(info_student.path,
                                   has_header = True)
 
 dataset_student_clean = sf.opt_clean_dataset(dataset_student,
-                                             info_student["tipo"],
+                                             info_student.tipo,
                                              drop_feature_na=True,
-                                             target = info_student["target"])
+                                             target = info_student.target)
 
-X = dataset_student_clean.drop(columns = [info_student["target"]]).copy()
-Y = dataset_student_clean[info_student["target"]].copy()
+X = dataset_student_clean.drop(columns = info_student.target).copy()
+Y = dataset_student_clean[info_student.target].copy()
 
 tabella_confronto_student = confronto_metodi_tabella(X,Y,c.DEFAULT_N_BINS)
 
