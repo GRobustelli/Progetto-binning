@@ -1,5 +1,5 @@
 import pandas as pd
-from pandas.core.dtypes import astype
+from pandas.core.dtypes import dtypes
 from sklearn.preprocessing import KBinsDiscretizer
 import support_functions as sf
 import config as c
@@ -23,7 +23,10 @@ def new_kbins_discretizer_strategy_quantile(info_dataset: c.DatasetInfo,
      KBDiscretizer non accetta valori NaN nel metodo non supervisionato, quindi modifico
      Il mio dataset per adesso eliminando le righe che presentano valori NaN
     """
-    X_clean = sf.opt_clean_dataset(df, info_dataset.tipo)
+    X_clean = sf.opt_clean_dataset(df, info_dataset.tipo,
+                                   target=info_dataset.target,
+                                   drop_feature_na=True)
+
     X_noT = X_clean.drop(columns=[info_dataset.target])
 
     # Utilizzo KBinsDiscretizer con strategia "quantile" e n_bins=7 come consigliati
@@ -75,7 +78,9 @@ def new_kbins_discretizer_strategy_kmeans(info_dataset: c.DatasetInfo,
                          col_name=col_name,
                          na_values=na_values)
 
-    X_clean = sf.opt_clean_dataset(ds, info_dataset.tipo)
+    X_clean = sf.opt_clean_dataset(ds, info_dataset.tipo,
+                                   target=info_dataset.target,
+                                   drop_feature_na=True)
 
     if X_clean is None:
         raise ValueError("dataset non riconosciuto")

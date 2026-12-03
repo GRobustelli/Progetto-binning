@@ -134,9 +134,8 @@ def opt_clean_dataset(dataset,
 
 
     elif tipo == c.IRRIGATION.tipo:
-
-        df = c.IRRIGATION.col_cont
-        df[target] = dataset[target]
+        colonne_continue = c.IRRIGATION.col_cont
+        df = dataset[colonne_continue + [target]].copy()
         df = df.dropna(subset=[target])
         mappa = {
             "Low": 0,

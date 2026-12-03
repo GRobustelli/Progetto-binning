@@ -5,7 +5,7 @@ from sklearn.metrics import mutual_info_score
 from optbinning import OptimalBinning, MulticlassOptimalBinning
 import os
 from pathlib import Path
-
+import config as cfg
 
 def confronto_metodi_tabella(X: pd.DataFrame, y: pd.Series, n_bins: int = 7)->pd.DataFrame:
     risultati = []
@@ -70,6 +70,7 @@ def esporta_info_dataset(
     """
     funzione che mi permette di inviare un dataset e stampare in locale le informazioni del
     dataset
+    :param intervalli_binning: intervalli dei bin nel caso venga inviato un dataset categorizzato
     :param df: dataset da stampare
     :param nome_dataset: il nome con cui vogliamo salvare il dataset
     :param target_col: la colonna target
@@ -90,7 +91,10 @@ def esporta_info_dataset(
     if col_cont is not None and len(col_cont) > 0:
         num_col = [c for c in col_cont if c in feature_cols]
     else:
-        num_col = df[feature_cols].select_dtypes(include=np.number).columns.tolist()
+        num_col = [
+            c for c in feature_cols
+            if pd.api.types.is_numeric_dtype(df[c]) and df[c].nunique() > cfg.DEFAULT_N_BINS
+        ]
 
     # cat_col sono colonne categoriche
     cat_col = [c for c in feature_cols if c not in num_col]
@@ -101,7 +105,7 @@ def esporta_info_dataset(
     # il primo sum somma le righe e il secondo le colonne
     tot_nan = int(df.isna().sum().sum())
 
-    righe_con_nan = int(df.isna().any(axis=1).sum())
+    righe_con_nan = int(df.isna().any(axis=1).astype(int).sum())
     righe_duplicate = int(df.duplicated().sum())
 
     info_data = [
@@ -128,7 +132,7 @@ def esporta_info_dataset(
     dettagli_colonne = []
     for col in df.columns:
         single_col = df[col]
-        n_nan = int(single_col.isna().sum())
+        n_nan = int(single_col.isna().astype(int).sum())
         percentage_nan = round((n_nan / n_sample) * 100, 2) if n_sample > 0 else 0
         valori_unici = int(single_col.nunique(dropna=True))
 

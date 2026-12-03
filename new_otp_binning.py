@@ -9,7 +9,7 @@ from optbinning import OptimalBinning
 """
 Funzione che utilizzo per adesso per applicare optbinning sui miei dataset
 :param datapath: è il path dove si trova il dataset 
-:param dataset_name: è il nome del dataset
+:param dataset_tipo: è il nome del dataset
 :param sep: specifica quale valore viene utilizzato come separatore (, ; ecc.)
 :param has_header: specifica se il dataset ha un header 
 :param col_name: il nome delle colonne 
@@ -17,13 +17,14 @@ Funzione che utilizzo per adesso per applicare optbinning sui miei dataset
 :return: df_clean:dataframe =  dataset clean prima di essere binnato
          df_ft:dataframe = dataset dopo essere stato binnanto (forse perché opt binning non accetta l'intero dataset)       
 """
-def opt_binning(datapath, dataset_name,
-                sep: str = ",",
-                has_header: bool = False,
-                col_name: list = None,
-                na_values = None,
-                target: str = None,
-                is_multiclass: bool = False):
+def new_opt_binning(datapath,
+                    dataset_tipo: str,
+                    sep: str = ",",
+                    has_header: bool = False,
+                    col_name: list = None,
+                    na_values = None,
+                    target: str = None,
+                    is_multiclass: bool = False):
 
     df = sf.load_dataset(datapath,
                          sep=sep,
@@ -32,8 +33,8 @@ def opt_binning(datapath, dataset_name,
                          na_values=na_values)
 
     if target is not None:
-        df_clean = sf.opt_clean_dataset(df,
-                                        dataset_name,
+        df_clean = sf.opt_clean_dataset(dataset=df,
+                                        tipo=dataset_tipo,
                                         target=target,
                                         drop_feature_na=True)
     else:
