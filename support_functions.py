@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
@@ -9,7 +11,7 @@ def info_dataset(datapath):
     df.info()
 
 
-def load_dataset(filepath: str,
+def load_dataset(filepath: str | Path,
                  #target_col: str,   per adesso non mi serve prepararli per un modello quindi la colonna target la ignoro per adesso
                  sep: str = ",",
                  has_header: bool = False,
@@ -55,7 +57,8 @@ def clean_dataset(dataset, tipo):
 
     if (dataset is not None) and (colonne_continue is not None):
         df = dataset[colonne_continue].copy()
-        df = df.dropna().reset_index(drop=True)
+        df = df.dropna()
+
 
     return df
 
@@ -132,7 +135,7 @@ def opt_clean_dataset(dataset,
 
     elif tipo == c.IRRIGATION.tipo:
 
-        df = dataset.select_dtypes(include="number")
+        df = c.IRRIGATION.col_cont
         df[target] = dataset[target]
         df = df.dropna(subset=[target])
         mappa = {
@@ -141,6 +144,8 @@ def opt_clean_dataset(dataset,
             "High": 2
         }
         df[target] = df[target].str.strip().map(mappa)
+    else:
+        raise ValueError(f"Tipo {tipo} is not valid")
 
     # optbinning funziona anche con variabili nulle all'interno delle variabili non target
     # tuttavia dato che kbinsdiscretizer non le accetta aggiungo la possibilità di eliminare

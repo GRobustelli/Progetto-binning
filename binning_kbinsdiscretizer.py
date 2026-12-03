@@ -2,11 +2,12 @@ import pandas as pd
 from sklearn.preprocessing import KBinsDiscretizer
 import support_functions as sf
 
-def kbins_discretizer_strategy_quantile(datapath, dataset_name,
+def kbins_discretizer_strategy_quantile(datapath, dataset_tipo,
                                         sep: str = ",",
                                         has_header: bool = False,
                                         col_name: list = None,
                                         na_values = None,
+
                                         ):
 
     """
@@ -22,7 +23,7 @@ def kbins_discretizer_strategy_quantile(datapath, dataset_name,
      KBDiscretizer non accetta valori NaN nel metodo non supervisionato, quindi modifico
      Il mio dataset per adesso eliminando le righe che presentano valori NaN
     """
-    X_clean = sf.clean_dataset(df, dataset_name)
+    X_clean = sf.clean_dataset(df, dataset_tipo)
 
     # Utilizzo KBinsDiscretizer con strategia "quantile" e n_bins=7 come consigliati
 
@@ -33,13 +34,21 @@ def kbins_discretizer_strategy_quantile(datapath, dataset_name,
     # Dato che dataset come studendt depression ha molte colonne con valori discreti
     # qui stampo quanti bin effettivamente kbinsdiscretizer ha effettivamente creato
 
-    print(f'Per il dataset {dataset_name}, utilizzando la strategia quantile:\n')
+    print(f'Per il dataset {dataset_tipo}, utilizzando la strategia quantile:\n')
     for col, n in zip(X_clean.columns, est.n_bins_):
         print(f"{col}: {n} bin effettivi")
 
+    intervalli_binning = {
+        col: [
+            f"[{edges[i]:.4f}, {edges[i + 1]:.4f})" if i < len(edges) - 2 else f"[{edges[i]:.4f}, {edges[i + 1]:.4f}]"
+            for i in range(len(edges) - 1)
+        ]
+        for col, edges in zip(X_clean.columns, est.bin_edges_)
+    }
+
     sf.stampa_range_bin(est,X_clean.columns)
 
-    return X_clean, X_tf
+    return X_clean, X_tf, intervalli_binning
 
     """
     # Dato che questo dataset ha molti valori che vanno da 1-5 provo anche con n_bins = 5

@@ -64,7 +64,8 @@ def esporta_info_dataset(
         target_col: str | None = None,
         col_cont: list[str] | None = None,
         output_dir: str | Path = "info_dataset",
-        formato: str = "excel"
+        formato: str = "excel",
+        intervalli_binning: dict[str, list] | None = None,
 ) -> Path:
     """
     funzione che mi permette di inviare un dataset e stampare in locale le informazioni del
@@ -180,6 +181,22 @@ def esporta_info_dataset(
     else:
         df_target = pd.DataFrame(columns=["Classe target", "Conteggio", "Percentuale (%)"])
 
+# --- STATISTICHE BINNING (SE SPECIFICATO)
+
+    if intervalli_binning:
+        righe_intervalli = []
+        for col, bins in intervalli_binning.items():
+            for index, intervallo in enumerate(bins):
+                righe_intervalli.append({
+                    "Colonna": col,
+                    "Indice bim": index,
+                    "Intervallo": str(intervallo),
+                    "Conteggio": int((df[col] == index).astype(int).sum()) if col in df.columns else None,
+                }
+                )
+        df_intervalli = pd.DataFrame(righe_intervalli)
+    else:
+        df_intervalli = pd.DataFrame()
 
 # --- ESPORTAZIONE DEI DATI APPENA CALCOLATI E FORMATTATI ---
 
@@ -190,6 +207,8 @@ def esporta_info_dataset(
             df_colonne.to_excel(writer, sheet_name="riepilogo_colonne_singole", index=False)
             if not df_target.empty:
                 df_target.to_excel(writer, sheet_name="riepilogo_target", index=False)
+            if not df_intervalli.empty:
+                df_intervalli.to_excel(writer, sheet_name="riepilogo_intervalli", index=False)
         print(f"Report Excel salvato in {file_dest}")
         return file_dest
     elif formato.lower() == "csv":
@@ -200,7 +219,9 @@ def esporta_info_dataset(
         if not df_target.empty:
             file_target = out_path / f"info_{nome_dataset}_riepilogo_target.csv"
             df_target.to_csv(file_target, index=False, sep=';')
-
+        if not df_intervalli.empty:
+            file_intervalli = out_path / f"info_{nome_dataset}_intervalli.csv"
+            df_intervalli.to_csv(file_intervalli, index=False, sep=';')
         print(f"Report CSV salvato in {out_path}")
         return file_riep
     else:
