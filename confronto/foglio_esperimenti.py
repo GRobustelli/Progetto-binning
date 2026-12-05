@@ -1,7 +1,6 @@
 #%%
 from os.path import sep
 from pathlib import Path
-
 from config import DATASET_CONFIG as c
 import config as conf
 import pandas as pd
@@ -10,7 +9,10 @@ import support_functions as sf
 import funzioni_confronto as fc
 import new_binning_kbinsdiscretizer as nk
 import new_otp_binning as opb
+
 output_dir = Path(conf.OUTPUT_DIR_BINNED)
+output_per_dataset = conf.OUTPUT_CAT_DATASET
+
 if  not output_dir.exists():
     raise ValueError("La directory non esiste")
 

@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 from narwhals import DataFrame
 from config import DATASET_CONFIG as c
+import config as cfg
 
 def info_dataset(datapath):
     df = pd.read_csv(datapath)
@@ -154,3 +155,21 @@ def opt_clean_dataset(dataset,
 
 
     return df
+
+
+def salva_dataset(df_tf: pd.DataFrame,
+                  informazioni_dataset: cfg.DatasetInfo,
+                  metodo: str,
+                  output_dir: str,
+                  sep: str = ";") -> Path:
+    out_path = Path(output_dir)
+    out_path.mkdir(parents=True, exist_ok=True)
+
+    file_dest = out_path / f"{informazioni_dataset.name}_{metodo}.csv"
+
+    df_tf.to_csv(file_dest, index=False, sep = sep, encoding="utf-8")
+
+    print(f"Dataset salvato correttamente in: {file_dest}")
+
+    return file_dest
+

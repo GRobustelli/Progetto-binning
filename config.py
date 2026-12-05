@@ -48,6 +48,7 @@ DEFAULT_N_BINS = 7
 MIN_BIN_SIZE = 0.05
 OUTPUT_DIR = get_path("OUTPUT_DIR")
 OUTPUT_DIR_BINNED = get_path("OUTPUT_DIR_BINNED")
+OUTPUT_CAT_DATASET = get_path("OUTPUT_CAT_DATASET")
 
 #Termini per dizionario
 DEPRESSION = "depression"
