@@ -10,15 +10,8 @@ import support_functions as sf
 import binning_kbinsdiscretizer as bk
 import binning_opt_binning as ob
 from config import DATASET_CONFIG as c
-"""
-load_dotenv()
-
-def get_path(env_var: str) -> Path:
-    val = os.getenv(env_var)
-    if not val:
-        raise EnvironmentError(f"Variabile '{env_var}' non trovata nel file .env!")
-    return Path(val)
-"""
+import config as cfg
+import confronto.funzioni_confronto as cf
 
 # %% 2 Student
 
@@ -202,3 +195,5 @@ diabetes_3_clean_ob, diabetes_3_tf_ob = ob.opt_binning(c.DIABETE_2_NB.path,
 print(diabetes_3_clean_ob[:10])
 print(diabetes_3_tf_ob[:10])
 
+
+#%% Prova

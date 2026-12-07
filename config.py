@@ -49,7 +49,7 @@ MIN_BIN_SIZE = 0.05
 OUTPUT_DIR = get_path("OUTPUT_DIR")
 OUTPUT_DIR_BINNED = get_path("OUTPUT_DIR_BINNED")
 OUTPUT_CAT_DATASET = get_path("OUTPUT_CAT_DATASET")
-
+OUTPUT_CAT_FULL = get_path("OUTPUT_CAT_FULL")
 #Termini per dizionario
 DEPRESSION = "depression"
 ADULT = "adult"

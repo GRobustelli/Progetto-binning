@@ -5,10 +5,11 @@ import support_functions as sf
 import config as c
 
 def new_kbins_discretizer_strategy_quantile(info_dataset: c.DatasetInfo,
-                                        sep: str = ",",
-                                        has_header: bool = False,
-                                        col_name: list = None,
-                                        na_values = None,
+                                            sep: str = ",",
+                                            has_header: bool = False,
+                                            col_name: list = None,
+                                            na_values = None,
+                                            n_bins: int = c.DEFAULT_N_BINS,
                                         ):
     """
     Per adesso carico il file csv e scelgo solo le colonne con valori numerici
@@ -23,24 +24,21 @@ def new_kbins_discretizer_strategy_quantile(info_dataset: c.DatasetInfo,
      KBDiscretizer non accetta valori NaN nel metodo non supervisionato, quindi modifico
      Il mio dataset per adesso eliminando le righe che presentano valori NaN
     """
-    X_clean = sf.opt_clean_dataset(df, info_dataset.tipo,
-                                   target=info_dataset.target,
+    X_clean = sf.clean_dataset_nan(dataset=df,
+                                   info_df=info_dataset,
                                    drop_feature_na=True)
 
-    X_noT = X_clean.drop(columns=[info_dataset.target])
+    col_cont = info_dataset.col_cont
+    if not col_cont:
+        return X_clean, {}
 
     # Utilizzo KBinsDiscretizer con strategia "quantile" e n_bins=7 come consigliati
-    est = KBinsDiscretizer(n_bins=7, encode="ordinal", strategy="quantile")
+    est = KBinsDiscretizer(n_bins=n_bins, encode="ordinal", strategy="quantile")
     est.set_output(transform="pandas")
-    X_tf = est.fit_transform(X_noT).astype(int)
+    X_clean[col_cont] = est.fit_transform(X_clean[col_cont]).astype(int)
 
     # Dato che dataset come studendt depression ha molte colonne con valori discreti
     # qui stampo quanti bin effettivamente kbinsdiscretizer ha effettivamente creato
-
-    print(f'Per il dataset {info_dataset.name}, utilizzando la strategia quantile:\n')
-
-    for col, n in zip(X_noT.columns, est.n_bins_):
-        print(f"{col}: {n} bin effettivi")
 
 #   Qui raccolgo gli intervalli di binning tramite un dizionario
     intervalli_binning = {
@@ -48,16 +46,10 @@ def new_kbins_discretizer_strategy_quantile(info_dataset: c.DatasetInfo,
             f"[{edges[i]:.4f}, {edges[i + 1]:.4f})" if i < len(edges) - 2 else f"[{edges[i]:.4f}, {edges[i + 1]:.4f}]"
             for i in range(len(edges) - 1)
         ]
-        for col, edges in zip(X_noT.columns, est.bin_edges_)
+        for col, edges in zip(X_clean[col_cont].columns, est.bin_edges_)
     }
 
-#   Qui riattacco la colonna target precedentemente droppata per evitare che sia categorizzata
-    X_tf[info_dataset.target] = X_clean[info_dataset.target]
-
-
-    sf.stampa_range_bin(est,X_noT.columns)
-
-    return X_clean, X_tf, intervalli_binning
+    return X_clean, intervalli_binning
 
     """
     # Dato che questo dataset ha molti valori che vanno da 1-5 provo anche con n_bins = 5
@@ -71,24 +63,31 @@ def new_kbins_discretizer_strategy_kmeans(info_dataset: c.DatasetInfo,
                                       has_header: bool = False,
                                       col_name: list = None,
                                       na_values = None,
+                                      n_bins: int = c.DEFAULT_N_BINS,
                                       ):
-    ds = sf.load_dataset(info_dataset.path,
+    df = sf.load_dataset(info_dataset.path,
                          sep=sep,
                          has_header=has_header,
                          col_name=col_name,
                          na_values=na_values)
 
-    X_clean = sf.opt_clean_dataset(ds, info_dataset.tipo,
-                                   target=info_dataset.target,
+    X_clean = sf.clean_dataset_nan(dataset=df,
+                                   info_df=info_dataset,
                                    drop_feature_na=True)
+
+    col_cont = info_dataset.col_cont
+
+    if not col_cont:
+        return X_clean, {}
 
     if X_clean is None:
         raise ValueError("dataset non riconosciuto")
 
-    X_noT = X_clean.drop(columns=[info_dataset.target])
-    est = KBinsDiscretizer(n_bins=7, encode="ordinal", strategy="kmeans", random_state=42)
+
+    est = KBinsDiscretizer(n_bins=n_bins, encode="ordinal", strategy="kmeans", random_state=42)
     est.set_output(transform="pandas")
-    X_tf = est.fit_transform(X_noT).astype(int)
+
+    X_clean[col_cont] = est.fit_transform(X_clean[col_cont]).astype(int)
 
 #   Qui raccolgo gli intervalli di binning tramite un dizionario
     intervalli_binning = {
@@ -97,17 +96,7 @@ def new_kbins_discretizer_strategy_kmeans(info_dataset: c.DatasetInfo,
                 edges) - 2 else f"[{edges[i]:.4f}, {edges[i + 1]:.4f}]"
             for i in range(len(edges) - 1)
         ]
-        for col, edges in zip(X_noT.columns, est.bin_edges_)
+        for col, edges in zip(X_clean[col_cont].columns, est.bin_edges_)
     }
 
-#   Qui riattacco la colonna target precedentemente droppata per evitare che sia categorizzata
-    X_tf[info_dataset.target] = X_clean[info_dataset.target]
-
-    print(f'Per il dataset {info_dataset.name}, utilizzando la strategia kmeans:\n')
-    for col, n in zip(X_noT.columns, est.n_bins_):
-        print(f"{col}: {n} bin effettivi")
-
-    print("**************************************************************************")
-    sf.stampa_range_bin(est,X_noT.columns)
-
-    return X_clean, X_tf, intervalli_binning
+    return X_clean, intervalli_binning

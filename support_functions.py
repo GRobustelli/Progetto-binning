@@ -173,3 +173,37 @@ def salva_dataset(df_tf: pd.DataFrame,
 
     return file_dest
 
+
+def clean_dataset_nan(dataset: pd.DataFrame,
+                      info_df: cfg.DatasetInfo,
+                      drop_feature_na: bool = True):
+
+    target = info_df.target
+    tipo = info_df.tipo
+    df = dataset.copy()
+
+    if tipo == c.ADULT.tipo:
+        #Trasformo la variabile target con 0 e 1. 1 = >50k e 0 = <= 50k
+        mappa_adult = {
+            ">50K": 1,
+            "<=50K": 0,
+        }
+        df[target] = df[target].str.strip().map(mappa_adult)
+    elif tipo == c.IRRIGATION.tipo:
+        mappa = {
+            "Low": 0,
+            "Medium": 1,
+            "High": 2
+        }
+        df[target] = df[target].str.strip().map(mappa)
+
+    df = df.dropna(subset=[target])
+
+    # optbinning funziona anche con variabili nulle all'interno delle variabili non target
+    # tuttavia dato che kbinsdiscretizer non le accetta aggiungo la possibilità di eliminare
+    # i valori nan anche in questo caso
+    if drop_feature_na and df is not None:
+        df = df.dropna().reset_index(drop=True)
+
+
+    return df

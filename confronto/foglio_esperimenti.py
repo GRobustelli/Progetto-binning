@@ -8,7 +8,7 @@ import numpy as np
 import support_functions as sf
 import funzioni_confronto as fc
 import new_binning_kbinsdiscretizer as nk
-import new_otp_binning as opb
+import new_opb_binning as opb
 
 output_dir = Path(conf.OUTPUT_DIR_BINNED)
 output_per_dataset = conf.OUTPUT_CAT_DATASET
