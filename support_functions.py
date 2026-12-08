@@ -6,6 +6,8 @@ import seaborn as sns
 from narwhals import DataFrame
 from config import DATASET_CONFIG as c
 import config as cfg
+from sklearn.preprocessing import OneHotEncoder as OneHotEncoder
+
 
 def info_dataset(datapath):
     df = pd.read_csv(datapath)
@@ -14,7 +16,7 @@ def info_dataset(datapath):
 
 def load_dataset(filepath: str | Path,
                  #target_col: str,   per adesso non mi serve prepararli per un modello quindi la colonna target la ignoro per adesso
-                 sep: str = ",",
+                 sep: str | None = None,
                  has_header: bool = False,
                  col_name: list = None,
                  na_values=None,
@@ -25,6 +27,7 @@ def load_dataset(filepath: str | Path,
     header_arg = 0 if has_header else None
     ds = pd.read_csv(filepath,
                      sep=sep,
+                     engine="python" if sep is None else "c",
                      header = header_arg,
                      names = col_name if not has_header else None,
                      na_values=na_values,
@@ -207,3 +210,44 @@ def clean_dataset_nan(dataset: pd.DataFrame,
 
 
     return df
+
+
+def applica_one_hot_encoding(
+        df: pd.DataFrame,
+        info_dataset: c.DatasetInfo,
+        drop_first: bool = False,
+        encoder: OneHotEncoder | None = None,
+) -> tuple[pd.DataFrame, OneHotEncoder]:
+
+    target = info_dataset.target
+    if target not in df.columns:
+        raise ValueError(f"Colonna target '{target}' non trovata nel DataFrame.")
+
+    # Esclude il target ed eventuali colonne identificative (case-insensitive)
+    colonne_da_escludere = {target.lower(), "id", "index"}
+    feature_cols = [col for col in df.columns if col.lower() not in colonne_da_escludere]
+
+    X = df[feature_cols]
+    y = df[target]
+
+    # Se non viene passato un encoder già addestrato, ne creiamo e addestriamo uno nuovo
+    # Utile averne uno già addestrato per quando farò la differenzazione tra train e test split
+    if encoder is None:
+        encoder = OneHotEncoder(
+            drop="first" if drop_first else None,
+            sparse_output=False,
+            handle_unknown="ignore",  # Se nel test set appare una categoria nuova, mette tutti 0 senza crashare
+            dtype=int,
+        )
+        X_encoded = encoder.fit_transform(X)
+    else:
+        X_encoded = encoder.transform(X)
+
+    # Recupera i nomi parlanti delle nuove colonne
+    nomi_colonne_ohe = encoder.get_feature_names_out(feature_cols)
+
+    # Ricostruisco il dataframe con i nuovi nome delle colonne e riaggiungo il target
+    df_ohe = pd.DataFrame(X_encoded, columns=nomi_colonne_ohe, index=df.index)
+    df_ohe[target] = y
+
+    return df_ohe, encoder
